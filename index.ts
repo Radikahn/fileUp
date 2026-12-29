@@ -10,6 +10,7 @@ if (!fs.existsSync(TARGET_DIR)) {
     if (err) throw err;
   });
 
+  console.log("Place the file you would like to serve in the `upload/` directory\n exiting now...");
   exit(0);
 }
 

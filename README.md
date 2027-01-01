@@ -1,9 +1,12 @@
 # fileup
 A stupid simple web server for serving files via node.
 
-### Optional Configuration
-The default content type header for this application is: `application/zip`, however if you wish to serve any other file types and want more specific headers you are free to change them; a reference for all header types can be found here: [Stack Overflow Answer](https://stackoverflow.com/a/48704300)
+### Support
+Almost all major content types are covered and automatically detected based on file type extension. You are able to place as many files as you would like of various types.
 
+The default endpoint for each file download is the following format `/files/downloald/$FILE_NAME`. You are able to change the endpoint slug in `config.ts`. 
+
+The console log displays the endpoint for each file if it is detected in `upload/`
 
 ### How to use:
 **Docker**:

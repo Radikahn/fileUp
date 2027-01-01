@@ -9,3 +9,4 @@ export const ROOT_ADDR: string = ROOT_IP + PORT;
 // System directory configurations
 export const ROOT_DIR: fs.PathLike = "./";
 export const TARGET_DIR: fs.PathLike = ROOT_DIR + "upload/";
+export const ENDPOINT_SLUG: string = "/files/download/";

@@ -1,8 +1,10 @@
 import * as fs from 'fs';
 import { exit } from 'process';
-import { PORT, ROOT_IP, TARGET_DIR } from './config';
+import { ENDPOINT_SLUG, PORT, ROOT_IP, TARGET_DIR } from './config';
 import * as http from 'node:http';
+import { typeBuilder } from './organization';
 
+var uploadFiles: Record<string, Record<string, string>>;
 
 if (!fs.existsSync(TARGET_DIR)) {
   console.log("Upload file directory was not found, making one")
@@ -10,36 +12,32 @@ if (!fs.existsSync(TARGET_DIR)) {
     if (err) throw err;
   });
 
-  console.log("Place the file you would like to serve in the `upload/` directory\n exiting now...");
+  console.log("Place the file(s) you would like to serve in the `upload/` directory\nexiting now...");
   exit(0);
 }
-
 
 const server = http.createServer((req, res) => {
   const url = req.url;
 
-  const postFile = fs.readdir(TARGET_DIR, (err, dir) => {
-    if (err) throw err;
+  if (url?.includes(ENDPOINT_SLUG)) {
+    var requestName: string = url.split("").reverse().join("");
+    requestName = requestName.substring(0, requestName.indexOf("/")).split("").reverse().join("");
 
-    if (url === `/file/download`) {
+    let currentFile = fs.readFile(TARGET_DIR + requestName, (err, targetFile) => {
+      if (err) throw err;
+
       res.statusCode = 200;
-      res.setHeader(`Content-Type`, `application/zip`)
+      res.setHeader("Content-Type", uploadFiles[requestName]?.contentType ?? "");
 
-      //uploads the top file (based on OS dir list order) for download
-      for (var file of dir) {
-        let currentFile = fs.readFile(TARGET_DIR + file, (err, targetFile) => {
-          if (err) throw err;
-          console.log(`File sent... ${file}`)
-          res.write(targetFile);
-          res.end();
-        });
-        break;
-      }
-    }
-  });
+      console.log(`sending file ${requestName}...`)
+      res.write(targetFile);
+      res.end()
+    });
+  }
 });
 
 //@ts-ignore
 server.listen(PORT, ROOT_IP, () => {
+  uploadFiles = typeBuilder(TARGET_DIR);
   console.log(`Server running at http://${ROOT_IP}:${PORT}`);
 });
